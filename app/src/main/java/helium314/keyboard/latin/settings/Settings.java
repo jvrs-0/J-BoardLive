@@ -13,8 +13,11 @@ import android.content.pm.ApplicationInfo;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.BitmapFactory;
+import android.graphics.ImageDecoder;
+import android.graphics.drawable.AnimatedImageDrawable;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.view.ContextThemeWrapper;
 import android.view.inputmethod.EditorInfo;
 
@@ -508,8 +511,17 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
             image = getCustomBackgroundFile(context, night, false); // fall back to portrait image for historic reasons
         if (!image.isFile()) return null;
         try {
-            sCachedBackgroundImages[index] = new BitmapDrawable(context.getResources(), BitmapFactory.decodeFile(image.getAbsolutePath()));
-            return sCachedBackgroundImages[index];
+            final Drawable d;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                d = ImageDecoder.decodeDrawable(ImageDecoder.createSource(image),
+                        (decoder, info, src) -> decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE));
+                if (d instanceof AnimatedImageDrawable)
+                    ((AnimatedImageDrawable) d).setRepeatCount(AnimatedImageDrawable.REPEAT_INFINITE);
+            } else {
+                d = new BitmapDrawable(context.getResources(), BitmapFactory.decodeFile(image.getAbsolutePath()));
+            }
+            sCachedBackgroundImages[index] = d;
+            return d;
         } catch (Exception e) {
             return null;
         }
@@ -520,7 +532,21 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     }
 
     public static void clearCachedBackgroundImages() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            for (final Drawable d : sCachedBackgroundImages)
+                if (d instanceof AnimatedImageDrawable) ((AnimatedImageDrawable) d).stop();
+        }
         Arrays.fill(sCachedBackgroundImages, null);
+    }
+
+    public static void setBackgroundAnimationRunning(final boolean run) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return;
+        for (final Drawable d : sCachedBackgroundImages) {
+            if (d instanceof AnimatedImageDrawable) {
+                final AnimatedImageDrawable a = (AnimatedImageDrawable) d;
+                if (run) a.start(); else a.stop();
+            }
+        }
     }
 
     public static Context getDayNightContext(final Context context, final boolean wantNight) {
