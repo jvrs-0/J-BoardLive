@@ -795,6 +795,7 @@ public class LatinIME extends InputMethodService implements
         }
 
         mKeyboardSwitcher.updateKeyboardTheme(mDisplayContext);
+        Settings.setBackgroundAnimationRunning(true);
         MainKeyboardView mainKeyboardView = mKeyboardSwitcher.getMainKeyboardView();
         currentSettingsValues = mSettings.getCurrent(); // settingsValues may have been reloaded
 
@@ -946,6 +947,7 @@ public class LatinIME extends InputMethodService implements
         super.onFinishInputView(finishingInput);
         Log.i(TAG, "onFinishInputView");
         cleanupInternalStateForFinishInput();
+        Settings.setBackgroundAnimationRunning(false);
     }
 
     private void cleanupInternalStateForFinishInput() {
