@@ -10,6 +10,7 @@ import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.PorterDuff
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.AnimatedImageDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.view.View
@@ -354,7 +355,12 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
             MAIN_BACKGROUND -> {
                 if (keyboardBackground != null) {
                     if (!backgroundSetupDone) {
-                        keyboardBackground = keyboardBackground!!.toBitmap(view.width, view.height).toDrawable(view.context.resources)
+                        val bg = keyboardBackground!!
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && bg is AnimatedImageDrawable) {
+                            bg.start()
+                        } else {
+                            keyboardBackground = bg.toBitmap(view.width, view.height).toDrawable(view.context.resources)
+                        }
                         backgroundSetupDone = true
                     }
                     view.background = keyboardBackground
@@ -539,7 +545,12 @@ class DefaultColors (
             MAIN_BACKGROUND -> {
                 if (keyboardBackground != null) {
                     if (!backgroundSetupDone) {
-                        keyboardBackground = keyboardBackground!!.toBitmap(view.width, view.height).toDrawable(view.context.resources)
+                        val bg = keyboardBackground!!
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && bg is AnimatedImageDrawable) {
+                            bg.start()
+                        } else {
+                            keyboardBackground = bg.toBitmap(view.width, view.height).toDrawable(view.context.resources)
+                        }
                         backgroundSetupDone = true
                     }
                     view.background = keyboardBackground
@@ -591,7 +602,12 @@ class AllColors(private val colorMap: EnumMap<ColorType, Int>, override val them
             MAIN_BACKGROUND -> {
                 if (keyboardBackground != null) {
                     if (!backgroundSetupDone) {
-                        keyboardBackground = keyboardBackground!!.toBitmap(view.width, view.height).toDrawable(view.context.resources)
+                        val bg = keyboardBackground!!
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && bg is AnimatedImageDrawable) {
+                            bg.start()
+                        } else {
+                            keyboardBackground = bg.toBitmap(view.width, view.height).toDrawable(view.context.resources)
+                        }
                         backgroundSetupDone = true
                     }
                     view.background = keyboardBackground
